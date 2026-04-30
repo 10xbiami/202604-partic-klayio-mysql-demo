@@ -3,7 +3,7 @@ package activities
 import (
 	"context"
 
-	"ag-patric-backend/internal/vaultstore"
+	"ag-partic-backend/internal/vaultstore"
 )
 
 func (a *Activities) loadConnection(ctx context.Context, userID, connectionID string) (vaultstore.ConnectionSecrets, error) {

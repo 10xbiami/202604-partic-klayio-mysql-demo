@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"time"
 
-	"ag-patric-backend/internal/config"
-	"ag-patric-backend/internal/httpapi"
-	"ag-patric-backend/internal/masterdb"
-	"ag-patric-backend/internal/vaultstore"
+	"ag-partic-backend/internal/config"
+	"ag-partic-backend/internal/httpapi"
+	"ag-partic-backend/internal/masterdb"
+	"ag-partic-backend/internal/vaultstore"
 )
 
 func main() {

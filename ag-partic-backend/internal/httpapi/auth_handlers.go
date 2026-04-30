@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"ag-patric-backend/internal/masterdb"
+	"ag-partic-backend/internal/masterdb"
 	"golang.org/x/crypto/bcrypt"
 )
 

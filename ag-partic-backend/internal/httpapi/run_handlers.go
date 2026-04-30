@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"ag-patric-backend/internal/masterdb"
-	"ag-patric-backend/internal/workflows"
+	"ag-partic-backend/internal/masterdb"
+	"ag-partic-backend/internal/workflows"
 	"go.temporal.io/sdk/client"
 )
 

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"ag-patric-backend/internal/masterdb"
+	"ag-partic-backend/internal/masterdb"
 )
 
 func (s *Server) listConnections(w http.ResponseWriter, r *http.Request) {

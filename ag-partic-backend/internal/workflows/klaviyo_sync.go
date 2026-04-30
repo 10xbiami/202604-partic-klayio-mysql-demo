@@ -3,7 +3,7 @@ package workflows
 import (
 	"time"
 
-	"ag-patric-backend/internal/activities"
+	"ag-partic-backend/internal/activities"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/workflow"
 )

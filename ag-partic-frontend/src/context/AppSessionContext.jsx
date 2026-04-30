@@ -6,13 +6,13 @@ import { useHierarchy } from './HierarchyContext'
 
 const AppSessionContext = createContext(null)
 
-const TOKEN_KEY = 'patric_token'
-const TOKEN_EXPIRY_KEY = 'patric_token_expires_at'
+const TOKEN_KEY = 'partic_token'
+const TOKEN_EXPIRY_KEY = 'partic_token_expires_at'
 const SCOPE_KEYS = {
-  workspace: 'patric_selected_workspace_id',
-  project: 'patric_selected_project_id',
-  pipeline: 'patric_selected_pipeline_id',
-  environment: 'patric_selected_environment_id',
+  workspace: 'partic_selected_workspace_id',
+  project: 'partic_selected_project_id',
+  pipeline: 'partic_selected_pipeline_id',
+  environment: 'partic_selected_environment_id',
 }
 
 function readStored(key) {

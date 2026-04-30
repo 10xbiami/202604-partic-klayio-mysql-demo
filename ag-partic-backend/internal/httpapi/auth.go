@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"ag-patric-backend/internal/masterdb"
+	"ag-partic-backend/internal/masterdb"
 )
 
 type authContextKey struct{}

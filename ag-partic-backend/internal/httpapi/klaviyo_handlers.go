@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"ag-patric-backend/internal/klaviyooauth"
-	"ag-patric-backend/internal/masterdb"
-	"ag-patric-backend/internal/vaultstore"
+	"ag-partic-backend/internal/klaviyooauth"
+	"ag-partic-backend/internal/masterdb"
+	"ag-partic-backend/internal/vaultstore"
 )
 
 func (s *Server) connectKlaviyo(w http.ResponseWriter, r *http.Request) {

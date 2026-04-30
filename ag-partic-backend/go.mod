@@ -1,4 +1,4 @@
-module ag-patric-backend
+module ag-partic-backend
 
 go 1.24
 

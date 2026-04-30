@@ -6,9 +6,9 @@ import (
 	"sync"
 	"time"
 
-	"ag-patric-backend/internal/config"
-	"ag-patric-backend/internal/masterdb"
-	"ag-patric-backend/internal/vaultstore"
+	"ag-partic-backend/internal/config"
+	"ag-partic-backend/internal/masterdb"
+	"ag-partic-backend/internal/vaultstore"
 )
 
 type Activities struct {

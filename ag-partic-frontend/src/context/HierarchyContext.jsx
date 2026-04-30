@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useMemo, useState } from 'react
 
 const HierarchyContext = createContext(null)
 
-const META_KEY = 'patric_ui_meta_v1'
+const META_KEY = 'partic_ui_meta_v1'
 const COLORS = ['#0071e3', '#34c759', '#ff9500', '#5856d6', '#ff3b30', '#00c7be']
 
 function readMeta() {
