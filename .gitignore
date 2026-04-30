@@ -1,0 +1,27 @@
+# Backups
+*.tar.gz
+
+# ── Frontend (ag-partic-frontend) ─────────────────────────────────────────────
+ag-partic-frontend/node_modules/
+ag-partic-frontend/dist/
+ag-partic-frontend/.vite/
+ag-partic-frontend/.env
+ag-partic-frontend/.env.local
+ag-partic-frontend/.env.*.local
+
+# ── Backend (ag-partic-backend) ───────────────────────────────────────────────
+ag-partic-backend/.env
+ag-partic-backend/mysql/data/
+ag-partic-backend/vault/data/
+ag-partic-backend/postgres/data/
+ag-partic-backend/api
+ag-partic-backend/worker
+
+# ── Shared ────────────────────────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+.claude/
+.codex

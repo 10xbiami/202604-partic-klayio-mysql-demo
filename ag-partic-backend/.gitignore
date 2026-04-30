@@ -1,0 +1,11 @@
+.env
+.DS_Store
+
+mysql/data/
+vault/data/
+postgres/data/
+
+/api
+/worker
+
+*.log

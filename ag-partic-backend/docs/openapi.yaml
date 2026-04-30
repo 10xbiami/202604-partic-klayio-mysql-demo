@@ -1,0 +1,534 @@
+openapi: 3.0.3
+info:
+  title: AG Patric Klaviyo Sync API
+  version: 0.2.0
+  description: >
+    Username/password auth plus workspace, project, pipeline, environment,
+    environment credential, deployment, and run APIs for the Klaviyo-to-MySQL
+    Temporal pipeline.
+servers:
+  - url: http://127.0.0.1:8080
+tags:
+  - name: Auth
+  - name: Workspaces
+  - name: Projects
+  - name: Environments
+  - name: Connections
+  - name: Pipelines
+  - name: Deployments
+  - name: Runs
+  - name: Public
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+
+  /api/users:
+    post:
+      tags: [Auth]
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+      responses:
+        "201": { description: Created }
+        "409": { description: Username already exists }
+
+  /api/login:
+    post:
+      tags: [Auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Bearer token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+
+  /api/logout:
+    post:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      summary: Delete the current session
+      responses:
+        "204": { description: Logged out }
+
+  /api/workspaces:
+    get:
+      tags: [Workspaces]
+      security: [{ bearerAuth: [] }]
+      summary: List workspaces visible to the user
+      responses:
+        "200": { description: Workspace list }
+    post:
+      tags: [Workspaces]
+      security: [{ bearerAuth: [] }]
+      summary: Create a workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NamedRequest"
+      responses:
+        "201": { description: Workspace created }
+
+  /api/workspaces/{workspace_id}/projects:
+    get:
+      tags: [Projects]
+      security: [{ bearerAuth: [] }]
+      summary: List projects in a workspace
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      responses:
+        "200": { description: Project list }
+    post:
+      tags: [Projects]
+      security: [{ bearerAuth: [] }]
+      summary: Create a project and its default Klaviyo Profile Sync pipeline
+      parameters:
+        - $ref: "#/components/parameters/WorkspaceID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NamedRequest"
+      responses:
+        "201": { description: Project and default pipeline created }
+
+  /api/projects/{project_id}/pipelines:
+    get:
+      tags: [Pipelines]
+      security: [{ bearerAuth: [] }]
+      summary: List project pipelines
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200": { description: Pipeline list }
+
+  /api/projects/{project_id}/environments:
+    get:
+      tags: [Environments]
+      security: [{ bearerAuth: [] }]
+      summary: List environments in a project
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200": { description: Environment list }
+    post:
+      tags: [Environments]
+      security: [{ bearerAuth: [] }]
+      summary: Create an environment such as testing or production
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NamedRequest"
+      responses:
+        "201": { description: Environment created }
+        "409": { description: Environment name already exists in project }
+
+  /api/projects/{project_id}/environments/{environment_id}/klaviyo/connect:
+    post:
+      tags: [Connections]
+      security: [{ bearerAuth: [] }]
+      summary: Store private-key Klaviyo and MySQL credentials for an environment
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/EnvironmentID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectKlaviyoRequest"
+      responses:
+        "201": { description: Connection created }
+
+  /api/projects/{project_id}/environments/{environment_id}/klaviyo/oauth/start:
+    post:
+      tags: [Connections]
+      security: [{ bearerAuth: [] }]
+      summary: Start Klaviyo OAuth for an environment
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/EnvironmentID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartOAuthRequest"
+      responses:
+        "200": { description: OAuth authorization URL generated }
+
+  /api/projects/{project_id}/environments/{environment_id}/connections:
+    get:
+      tags: [Connections]
+      security: [{ bearerAuth: [] }]
+      summary: List credentials attached to one environment, including deployment versions bound to each credential
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/EnvironmentID"
+      responses:
+        "200": { description: Connection list }
+
+  /api/projects/{project_id}/environments/{environment_id}/connections/{connection_id}:
+    patch:
+      tags: [Connections]
+      security: [{ bearerAuth: [] }]
+      summary: Update or reconnect one environment credential
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/EnvironmentID"
+        - $ref: "#/components/parameters/ConnectionID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateConnectionRequest"
+      responses:
+        "200": { description: Connection updated and marked connected }
+        "404": { description: Connection not found in environment }
+    delete:
+      tags: [Connections]
+      security: [{ bearerAuth: [] }]
+      summary: Disconnect one environment credential
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/EnvironmentID"
+        - $ref: "#/components/parameters/ConnectionID"
+      responses:
+        "204": { description: Connection disconnected }
+        "404": { description: Connection not found in environment }
+
+  /api/projects/{project_id}/environments/{environment_id}/connections/{connection_id}/runs:
+    get:
+      tags: [Connections, Runs]
+      security: [{ bearerAuth: [] }]
+      summary: List runs created with one environment credential
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/EnvironmentID"
+        - $ref: "#/components/parameters/ConnectionID"
+      responses:
+        "200": { description: Credential run list }
+
+  /api/projects/{project_id}/pipelines/{pipeline_id}/execute:
+    post:
+      tags: [Runs]
+      security: [{ bearerAuth: [] }]
+      summary: Execute a project pipeline on an environment
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/PipelineID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecutePipelineRequest"
+      responses:
+        "202": { description: Workflow queued }
+
+  /api/projects/{project_id}/runs:
+    get:
+      tags: [Runs]
+      security: [{ bearerAuth: [] }]
+      summary: List latest project runs
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200": { description: Run list }
+
+  /api/projects/{project_id}/runs/{run_id}:
+    get:
+      tags: [Runs]
+      security: [{ bearerAuth: [] }]
+      summary: Get one project run
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/RunID"
+      responses:
+        "200": { description: Run status }
+        "404": { description: Run not found in project }
+
+  /api/projects/{project_id}/environments/{environment_id}/runs:
+    get:
+      tags: [Runs]
+      security: [{ bearerAuth: [] }]
+      summary: List latest runs in one environment
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/EnvironmentID"
+      responses:
+        "200": { description: Environment run list }
+
+  /api/projects/{project_id}/pipelines/{pipeline_id}/deployments:
+    post:
+      tags: [Deployments]
+      security: [{ bearerAuth: [] }]
+      summary: Publish a pipeline to an environment
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/PipelineID"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDeploymentRequest"
+      responses:
+        "201":
+          description: Deployment created; api_key is shown once
+
+  /api/projects/{project_id}/deployments:
+    get:
+      tags: [Deployments]
+      security: [{ bearerAuth: [] }]
+      summary: List project deployments
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+      responses:
+        "200": { description: Deployment list }
+
+  /api/projects/{project_id}/environments/{environment_id}/deployments:
+    get:
+      tags: [Deployments]
+      security: [{ bearerAuth: [] }]
+      summary: List deployment versions in one environment
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/EnvironmentID"
+      responses:
+        "200": { description: Environment deployment list }
+
+  /api/projects/{project_id}/deployments/{deployment_id}/runs:
+    get:
+      tags: [Deployments, Runs]
+      security: [{ bearerAuth: [] }]
+      summary: List runs created by one project deployment
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/DeploymentID"
+      responses:
+        "200": { description: Deployment run list }
+
+  /api/projects/{project_id}/deployments/{deployment_id}:
+    get:
+      tags: [Deployments]
+      security: [{ bearerAuth: [] }]
+      summary: Get one project deployment version
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/DeploymentID"
+      responses:
+        "200": { description: Deployment }
+        "404": { description: Deployment not found in project }
+    delete:
+      tags: [Deployments]
+      security: [{ bearerAuth: [] }]
+      summary: Delete one project deployment version
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/DeploymentID"
+      responses:
+        "204": { description: Deployment deleted }
+        "404": { description: Deployment not found in project }
+
+  /api/public/trigger:
+    post:
+      tags: [Public]
+      summary: Trigger a deployment by API key
+      parameters:
+        - name: X-API-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sync_type:
+                  type: string
+                  enum: [full, incremental]
+      responses:
+        "202": { description: Workflow queued }
+        "401": { description: Invalid API key }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque session token
+  parameters:
+    WorkspaceID:
+      name: workspace_id
+      in: path
+      required: true
+      schema: { type: string }
+    ProjectID:
+      name: project_id
+      in: path
+      required: true
+      schema: { type: string }
+    PipelineID:
+      name: pipeline_id
+      in: path
+      required: true
+      schema: { type: string }
+    EnvironmentID:
+      name: environment_id
+      in: path
+      required: true
+      schema: { type: string }
+    ConnectionID:
+      name: connection_id
+      in: path
+      required: true
+      schema: { type: string }
+    DeploymentID:
+      name: deployment_id
+      in: path
+      required: true
+      schema: { type: string }
+    RunID:
+      name: run_id
+      in: path
+      required: true
+      schema: { type: string }
+  schemas:
+    NamedRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+    CreateUserRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          minLength: 3
+        password:
+          type: string
+          minLength: 8
+          format: password
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+    MySQLCredentials:
+      type: object
+      required: [host, database, username, password]
+      properties:
+        host: { type: string, example: mysql }
+        port: { type: integer, default: 3306 }
+        database: { type: string, example: klaviyo_test }
+        username: { type: string, example: klaviyo_user }
+        password: { type: string, format: password }
+    MySQLCredentialsPatch:
+      type: object
+      properties:
+        host: { type: string, example: mysql }
+        port: { type: integer, default: 3306 }
+        database: { type: string, example: klaviyo_test }
+        username: { type: string, example: klaviyo_user }
+        password: { type: string, format: password }
+    ConnectKlaviyoRequest:
+      type: object
+      required: [klaviyo_api_key, mysql]
+      properties:
+        name:
+          type: string
+        klaviyo_api_key:
+          type: string
+          format: password
+        mysql:
+          $ref: "#/components/schemas/MySQLCredentials"
+    UpdateConnectionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        klaviyo_api_key:
+          type: string
+          format: password
+          description: Only applies to private API key credentials.
+        mysql:
+          $ref: "#/components/schemas/MySQLCredentialsPatch"
+    StartOAuthRequest:
+      type: object
+      required: [mysql]
+      properties:
+        name:
+          type: string
+        scope:
+          type: string
+          example: accounts:read profiles:read
+        frontend_redirect_url:
+          type: string
+          format: uri
+        mysql:
+          $ref: "#/components/schemas/MySQLCredentials"
+    ExecutePipelineRequest:
+      type: object
+      properties:
+        environment_id:
+          type: string
+          description: Required unless deployment_id is provided.
+        deployment_id:
+          type: string
+          description: Required when the pipeline has multiple deployed versions in the environment.
+        sync_type:
+          type: string
+          enum: [full, incremental]
+          default: full
+    CreateDeploymentRequest:
+      type: object
+      required: [name, environment_id]
+      properties:
+        name:
+          type: string
+        environment_id:
+          type: string
+        connection_id:
+          type: string
+          description: Required when the environment has multiple credentials.
