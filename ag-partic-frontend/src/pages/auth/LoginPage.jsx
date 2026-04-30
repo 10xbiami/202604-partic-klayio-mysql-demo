@@ -34,7 +34,7 @@ export default function LoginPage() {
   return (
     <div className="login-screen">
       <section className="login-brand">
-        <div className="brand large"><span className="brand-mark">P</span><span>Patric</span></div>
+        <div className="brand large"><span className="brand-mark">P</span><span>Partic</span></div>
         <h1>Operational ETL for Klaviyo to MySQL.</h1>
         <p>Workspace, project, environment, deployment, and run flows are wired to the Temporal prototype backend.</p>
         <div className="feature-list">

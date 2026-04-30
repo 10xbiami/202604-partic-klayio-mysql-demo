@@ -17,7 +17,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAppSession, useSelectedScope } from '../../context/AppSessionContext'
 import { useHierarchy } from '../../context/HierarchyContext'
 
-function PatricMark() {
+function ParticMark() {
   return (
     <div className="top-mark">
       <div className="top-mark-left" />
@@ -166,8 +166,8 @@ export default function TopNav({ onRefresh }) {
 
   return (
     <nav className="mock-topnav">
-      <Link to="/workspaces" className="top-brand" title="Patric">
-        <PatricMark />
+      <Link to="/workspaces" className="top-brand" title="Partic">
+        <ParticMark />
       </Link>
       <Slash />
 
@@ -243,7 +243,7 @@ export default function TopNav({ onRefresh }) {
         {userMenuOpen ? (
           <div className="user-menu">
             <div className="user-menu-head">
-              <strong>Patric Admin</strong>
+              <strong>Partic Admin</strong>
               <span>{location.hostname}</span>
             </div>
             <button><User size={14} /> Profile</button>

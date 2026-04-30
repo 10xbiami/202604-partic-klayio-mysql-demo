@@ -59,7 +59,7 @@ export default function WorkspacesPage() {
           <div className="chooser-brand">
             <div className="brand-mark">P</div>
             <div>
-              <strong>Patric</strong>
+              <strong>Partic</strong>
               <span>Step 1 of 2</span>
             </div>
           </div>

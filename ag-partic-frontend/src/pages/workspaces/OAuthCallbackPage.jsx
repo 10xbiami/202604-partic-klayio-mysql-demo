@@ -15,7 +15,7 @@ export default function OAuthCallbackPage() {
         <div className={`callback-icon ${status === 'failed' ? 'danger' : ''}`}>{status === 'failed' ? <X size={26} /> : <Check size={26} />}</div>
         <h1>{status === 'failed' ? 'Klaviyo connection failed' : 'Klaviyo connected'}</h1>
         <p>{status === 'failed' ? params.get('error') || 'The backend returned a failed OAuth status.' : `Connection ${params.get('connection_id') || ''} is ready.`}</p>
-        <Link className="button primary" to={returnPath}>Back to Patric</Link>
+        <Link className="button primary" to={returnPath}>Back to Partic</Link>
         {environmentId ? <div className="api-pill">environment: {environmentId}</div> : null}
       </div>
     </div>
