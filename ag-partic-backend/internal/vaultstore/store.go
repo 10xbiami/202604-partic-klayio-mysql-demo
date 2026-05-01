@@ -40,24 +40,6 @@ func ConnectionPath(userID, connectionID string) string {
 	return fmt.Sprintf("connections/%s/%s", userID, connectionID)
 }
 
-func (s *Store) SaveConnection(ctx context.Context, path string, secrets ConnectionSecrets) error {
-	_, err := s.client.KVv2("secret").Put(ctx, path, map[string]interface{}{
-		"auth_type":       secrets.AuthType,
-		"klaviyo_api_key": secrets.KlaviyoAPIKey,
-		"access_token":    secrets.AccessToken,
-		"refresh_token":   secrets.RefreshToken,
-		"token_type":      secrets.TokenType,
-		"scope":           secrets.Scope,
-		"expires_at":      secrets.ExpiresAt,
-		"mysql_host":      secrets.MySQLHost,
-		"mysql_port":      secrets.MySQLPort,
-		"mysql_database":  secrets.MySQLDatabase,
-		"mysql_username":  secrets.MySQLUsername,
-		"mysql_password":  secrets.MySQLPassword,
-	})
-	return err
-}
-
 func (s *Store) LoadConnection(ctx context.Context, path string) (ConnectionSecrets, error) {
 	secret, err := s.client.KVv2("secret").Get(ctx, path)
 	if err != nil {

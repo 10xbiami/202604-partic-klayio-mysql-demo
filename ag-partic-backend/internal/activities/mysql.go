@@ -12,9 +12,9 @@ import (
 	"go.temporal.io/sdk/activity"
 )
 
-func (a *Activities) EnsureMySQLSchema(ctx context.Context, userID, connectionID string) error {
+func (a *Activities) EnsureMySQLSchema(ctx context.Context, vaultPath string) error {
 	activity.RecordHeartbeat(ctx, "ensuring mysql schema")
-	db, err := a.openUserMySQL(ctx, userID, connectionID)
+	db, err := a.openUserMySQL(ctx, vaultPath)
 	if err != nil {
 		return err
 	}
@@ -50,12 +50,12 @@ func (a *Activities) EnsureMySQLSchema(ctx context.Context, userID, connectionID
 	}
 	return nil
 }
-func (a *Activities) UpsertProfilesBatch(ctx context.Context, userID, connectionID string, profiles []KlaviyoProfile) (int64, error) {
+func (a *Activities) UpsertProfilesBatch(ctx context.Context, vaultPath string, profiles []KlaviyoProfile) (int64, error) {
 	if len(profiles) == 0 {
 		return 0, nil
 	}
 	activity.RecordHeartbeat(ctx, fmt.Sprintf("upserting %d profiles", len(profiles)))
-	db, err := a.openUserMySQL(ctx, userID, connectionID)
+	db, err := a.openUserMySQL(ctx, vaultPath)
 	if err != nil {
 		return 0, err
 	}
@@ -74,8 +74,8 @@ func (a *Activities) UpsertProfilesBatch(ctx context.Context, userID, connection
 	}
 	return total, nil
 }
-func (a *Activities) openUserMySQL(ctx context.Context, userID, connectionID string) (*sql.DB, error) {
-	conn, err := a.loadConnection(ctx, userID, connectionID)
+func (a *Activities) openUserMySQL(ctx context.Context, vaultPath string) (*sql.DB, error) {
+	conn, err := a.loadConnection(ctx, vaultPath)
 	if err != nil {
 		return nil, err
 	}

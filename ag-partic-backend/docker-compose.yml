@@ -1,19 +1,20 @@
 services:
-  nginx:
-    image: nginx:1.27-alpine
+  apisix:
+    image: apache/apisix:3.11.0-debian
     depends_on:
       - api
       - temporal-ui
     ports:
-      - "${NGINX_PORT:-8080}:80"
+      - "${APISIX_PORT:-8080}:9080"
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ./apisix/apisix.yaml:/usr/local/apisix/conf/apisix.yaml:ro
 
   api:
     build:
       context: .
       target: runtime
-    command: /app/api
+    command: python -m uvicorn app.main:app --host 0.0.0.0 --port 8080
     restart: unless-stopped
     depends_on:
       - master-db
@@ -25,6 +26,7 @@ services:
       API_ADDR: ":8080"
       MASTER_DATABASE_URL: "${MASTER_DATABASE_URL:-postgres://app:app_password@master-db:5432/app?sslmode=disable}"
       TEMPORAL_ADDRESS: "${TEMPORAL_ADDRESS:-temporal:7233}"
+      WORKER_API_TOKEN: "${WORKER_API_TOKEN:-dev-worker-token}"
       VAULT_ADDR: "${VAULT_ADDR:-http://vault:8200}"
       VAULT_TOKEN: "${VAULT_TOKEN:-dev-root-token}"
 
@@ -35,14 +37,15 @@ services:
     command: /app/worker
     restart: unless-stopped
     depends_on:
-      - master-db
+      - api
       - temporal
       - vault
     env_file:
       - .env
     environment:
-      MASTER_DATABASE_URL: "${MASTER_DATABASE_URL:-postgres://app:app_password@master-db:5432/app?sslmode=disable}"
       TEMPORAL_ADDRESS: "${TEMPORAL_ADDRESS:-temporal:7233}"
+      WORKER_API_BASE_URL: "${WORKER_API_BASE_URL:-http://api:8080}"
+      WORKER_API_TOKEN: "${WORKER_API_TOKEN:-dev-worker-token}"
       VAULT_ADDR: "${VAULT_ADDR:-http://vault:8200}"
       VAULT_TOKEN: "${VAULT_TOKEN:-dev-root-token}"
 

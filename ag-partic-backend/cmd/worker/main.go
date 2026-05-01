@@ -7,7 +7,6 @@ import (
 
 	"ag-partic-backend/internal/activities"
 	"ag-partic-backend/internal/config"
-	"ag-partic-backend/internal/masterdb"
 	"ag-partic-backend/internal/vaultstore"
 	"ag-partic-backend/internal/workflows"
 	"go.temporal.io/sdk/activity"
@@ -20,16 +19,6 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	store, err := openMasterDB(ctx, cfg.MasterDatabaseURL)
-	if err != nil {
-		log.Fatalf("master db: %v", err)
-	}
-	defer store.Close()
-
-	if err := store.Migrate(ctx); err != nil {
-		log.Fatalf("master migrations: %v", err)
-	}
-
 	secrets, err := vaultstore.New(cfg.VaultAddr, cfg.VaultToken)
 	if err != nil {
 		log.Fatalf("vault: %v", err)
@@ -41,7 +30,7 @@ func main() {
 	}
 	defer c.Close()
 
-	acts := activities.New(cfg, store, secrets)
+	acts := activities.New(cfg, secrets)
 	w := worker.New(c, cfg.TemporalTaskQueue, worker.Options{})
 	w.RegisterWorkflow(workflows.KlaviyoSyncWorkflow)
 	w.RegisterActivityWithOptions(acts.MarkRunStarted, activityName("MarkRunStarted"))
@@ -57,23 +46,6 @@ func main() {
 	log.Printf("worker listening on task queue %s", cfg.TemporalTaskQueue)
 	if err := w.Run(worker.InterruptCh()); err != nil {
 		log.Fatalf("worker: %v", err)
-	}
-}
-
-func openMasterDB(ctx context.Context, dsn string) (*masterdb.Store, error) {
-	var lastErr error
-	for {
-		store, err := masterdb.Open(ctx, dsn)
-		if err == nil {
-			return store, nil
-		}
-		lastErr = err
-		select {
-		case <-ctx.Done():
-			return nil, lastErr
-		case <-time.After(2 * time.Second):
-			log.Printf("waiting for master db: %v", lastErr)
-		}
 	}
 }
 

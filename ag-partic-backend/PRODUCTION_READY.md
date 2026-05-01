@@ -28,7 +28,7 @@ Use this document as the hardening checklist before exposing the service to real
 - There is no Vault policy separation between API and worker.
 - There is no real workspace invite or role-based permission model.
 - Deployment API keys do not expire and are not rate-limited.
-- Temporal UI is exposed through nginx without authentication.
+- Temporal UI is exposed through APISIX without authentication.
 - PostgreSQL, MySQL, Vault, and Temporal ports are exposed on localhost for development.
 - The local `.env` contains a real-looking Klaviyo OAuth client secret. Rotate it before production.
 
@@ -136,7 +136,7 @@ Required changes:
 
 ### 6. Protect Temporal UI
 
-Temporal UI is currently routed through nginx at `/temporal/` without authentication.
+Temporal UI is currently routed through APISIX at `/temporal/` without authentication.
 
 Required changes:
 
@@ -286,8 +286,8 @@ Required before production:
 
 - Do not expose PostgreSQL, MySQL, Vault, or Temporal ports outside the private network.
 - Put API behind TLS.
-- Add security headers in nginx.
-- Restrict nginx routes to only required public endpoints.
+- Add security headers in APISIX.
+- Restrict APISIX routes to only required public endpoints.
 - Use production-grade reverse proxy config and request logging.
 - Pin Docker images by digest or use a controlled image update process.
 - Run containers as non-root where possible.

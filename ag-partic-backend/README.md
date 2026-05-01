@@ -2,8 +2,8 @@
 
 Prototype stack:
 
-- `nginx` public router on `http://127.0.0.1:8080`
-- Go API service for auth, connection setup, and workflow execution
+- `apisix` public router on `http://127.0.0.1:8080`
+- Python FastAPI service for auth, workspaces, projects, pipelines, connections, deployments, and workflow execution
 - Go Temporal worker for Klaviyo profile sync
 - PostgreSQL master DB for users, sessions, connections, and run metadata
 - Vault for user-supplied Klaviyo/MySQL credentials
@@ -17,7 +17,7 @@ docker compose up -d --build
 curl http://127.0.0.1:8080/health
 ```
 
-Temporal UI is routed through nginx at `http://127.0.0.1:8080/temporal/`.
+Temporal UI is routed through APISIX at `http://127.0.0.1:8080/temporal/`.
 
 ## API Flow
 

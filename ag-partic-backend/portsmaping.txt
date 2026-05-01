@@ -1,9 +1,8 @@
 phpMyAdmin
 Access it at: https://partic.ai/phpmyadmin
 
-Database connections (both bound to 127.0.0.1 — localhost only)
-MySQL — port 3306
-
+Database connections (both bound to 127.0.0.1 -- localhost only)
+MySQL -- port 3306
 
 Host:     127.0.0.1
 Port:     3306
@@ -12,8 +11,7 @@ Database: partic-demo
 Password: p!nIPfwasTQ2c9!c
 CLI: mysql -u partic-demo -p'p!nIPfwasTQ2c9!c' partic-demo
 
-PostgreSQL — port 5432
-
+PostgreSQL -- port 5432
 
 Host:     127.0.0.1
 Port:     5432
@@ -23,7 +21,6 @@ Password: p!nIPfwasTQ2c9!c
 CLI: psql -h 127.0.0.1 -U partic-demo -d partic-demo
 Or connection string: postgresql://partic-demo:p!nIPfwasTQ2c9!c@127.0.0.1:5432/partic-demo
 
-nginx - port 8000
+apisix - port 8000
 
-
-temporal and vault in docker 
+temporal and vault in docker

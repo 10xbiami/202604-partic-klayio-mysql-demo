@@ -5,7 +5,6 @@ go 1.24
 require (
 	github.com/go-sql-driver/mysql v1.8.1
 	github.com/hashicorp/vault/api v1.14.0
-	github.com/jackc/pgx/v5 v5.7.2
 	go.temporal.io/sdk v1.27.0
 	golang.org/x/crypto v0.31.0
 )

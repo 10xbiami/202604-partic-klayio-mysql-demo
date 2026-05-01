@@ -9,10 +9,11 @@ import (
 type Config struct {
 	APIAddr                  string
 	SessionTTL               time.Duration
-	MasterDatabaseURL        string
 	TemporalAddress          string
 	TemporalNamespace        string
 	TemporalTaskQueue        string
+	WorkerAPIBaseURL         string
+	WorkerAPIToken           string
 	VaultAddr                string
 	VaultToken               string
 	KlaviyoBaseURL           string
@@ -31,10 +32,11 @@ func Load() *Config {
 	return &Config{
 		APIAddr:                  getEnv("API_ADDR", ":8080"),
 		SessionTTL:               time.Duration(intEnv("SESSION_TTL_HOURS", 24)) * time.Hour,
-		MasterDatabaseURL:        getEnv("MASTER_DATABASE_URL", "postgres://app:app_password@master-db:5432/app?sslmode=disable"),
 		TemporalAddress:          getEnv("TEMPORAL_ADDRESS", "temporal:7233"),
 		TemporalNamespace:        getEnv("TEMPORAL_NAMESPACE", "default"),
 		TemporalTaskQueue:        getEnv("TEMPORAL_TASK_QUEUE", "klaviyo-sync"),
+		WorkerAPIBaseURL:         getEnv("WORKER_API_BASE_URL", "http://api:8080"),
+		WorkerAPIToken:           getEnv("WORKER_API_TOKEN", "dev-worker-token"),
 		VaultAddr:                getEnv("VAULT_ADDR", "http://vault:8200"),
 		VaultToken:               getEnv("VAULT_TOKEN", "dev-root-token"),
 		KlaviyoBaseURL:           getEnv("KLAVIYO_BASE_URL", "https://a.klaviyo.com/api"),

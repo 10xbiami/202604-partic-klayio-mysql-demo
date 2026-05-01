@@ -15,9 +15,9 @@ import (
 	"go.temporal.io/sdk/temporal"
 )
 
-func (a *Activities) FetchProfilePage(ctx context.Context, userID, connectionID, cursor, sinceTimestamp string) (FetchPageResult, error) {
+func (a *Activities) FetchProfilePage(ctx context.Context, vaultPath, cursor, sinceTimestamp string) (FetchPageResult, error) {
 	activity.RecordHeartbeat(ctx, "fetching klaviyo page")
-	conn, err := a.loadConnection(ctx, userID, connectionID)
+	conn, err := a.loadConnection(ctx, vaultPath)
 	if err != nil {
 		return FetchPageResult{}, err
 	}
@@ -77,9 +77,9 @@ func (a *Activities) FetchProfilePage(ctx context.Context, userID, connectionID,
 	return result, nil
 }
 
-func (a *Activities) FetchKlaviyoProfileCount(ctx context.Context, userID, connectionID, sinceTimestamp string) (int64, error) {
+func (a *Activities) FetchKlaviyoProfileCount(ctx context.Context, vaultPath, sinceTimestamp string) (int64, error) {
 	activity.RecordHeartbeat(ctx, "fetching klaviyo profile count")
-	conn, err := a.loadConnection(ctx, userID, connectionID)
+	conn, err := a.loadConnection(ctx, vaultPath)
 	if err != nil {
 		return 0, err
 	}
@@ -169,9 +169,6 @@ func (a *Activities) validOAuthAccessToken(ctx context.Context, conn vaultstore.
 	conn.TokenType = tokens.TokenType
 	conn.Scope = tokens.Scope
 	conn.ExpiresAt = tokens.ExpiresAt
-	if err := a.secrets.SaveConnection(ctx, conn.VaultPath, conn); err != nil {
-		return "", err
-	}
 	return tokens.AccessToken, nil
 }
 func extractCursor(nextURL string) string {

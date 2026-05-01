@@ -1,0 +1,35 @@
+routes:
+  - id: root
+    uri: /
+    upstream:
+      type: roundrobin
+      nodes:
+        "api:8080": 1
+
+  - id: health
+    uri: /health
+    upstream:
+      type: roundrobin
+      nodes:
+        "api:8080": 1
+
+  - id: api
+    uri: /api/*
+    upstream:
+      type: roundrobin
+      nodes:
+        "api:8080": 1
+
+  - id: temporal-ui
+    uri: /temporal/*
+    plugins:
+      proxy-rewrite:
+        regex_uri:
+          - "^/temporal/(.*)"
+          - "/$1"
+    upstream:
+      type: roundrobin
+      nodes:
+        "temporal-ui:8080": 1
+
+#END

@@ -18,6 +18,7 @@ type SyncRequest struct {
 	PipelineID     string
 	EnvironmentID  string
 	ConnectionID   string
+	VaultPath      string
 	RunID          string
 	DeploymentID   string
 	SyncType       string // "full" or "incremental"
@@ -56,14 +57,14 @@ func KlaviyoSyncWorkflow(ctx workflow.Context, req SyncRequest) (SyncResult, err
 		if err := workflow.ExecuteActivity(ctx, "MarkRunStarted", req.RunID).Get(ctx, nil); err != nil {
 			return result, err
 		}
-		if err := workflow.ExecuteActivity(ctx, "EnsureMySQLSchema", req.UserID, req.ConnectionID).Get(ctx, nil); err != nil {
+		if err := workflow.ExecuteActivity(ctx, "EnsureMySQLSchema", req.VaultPath).Get(ctx, nil); err != nil {
 			_ = workflow.ExecuteActivity(ctx, "MarkRunFailed", req.RunID, err.Error()).Get(ctx, nil)
 			return result, err
 		}
 
 		// Fetch total count for progress tracking (non-fatal if unavailable).
 		var klaviyoTotal int64
-		_ = workflow.ExecuteActivity(ctx, "FetchKlaviyoProfileCount", req.UserID, req.ConnectionID, req.SinceTimestamp).Get(ctx, &klaviyoTotal)
+		_ = workflow.ExecuteActivity(ctx, "FetchKlaviyoProfileCount", req.VaultPath, req.SinceTimestamp).Get(ctx, &klaviyoTotal)
 		if klaviyoTotal > 0 {
 			_ = workflow.ExecuteActivity(ctx, "SetRunKlaviyoTotal", req.RunID, klaviyoTotal).Get(ctx, nil)
 		}
@@ -99,6 +100,7 @@ func KlaviyoSyncWorkflow(ctx workflow.Context, req SyncRequest) (SyncResult, err
 				PipelineID:     req.PipelineID,
 				EnvironmentID:  req.EnvironmentID,
 				ConnectionID:   req.ConnectionID,
+				VaultPath:      req.VaultPath,
 				RunID:          req.RunID,
 				DeploymentID:   req.DeploymentID,
 				SyncType:       req.SyncType,
@@ -109,7 +111,7 @@ func KlaviyoSyncWorkflow(ctx workflow.Context, req SyncRequest) (SyncResult, err
 			})
 		}
 
-		fetchFuture := workflow.ExecuteActivity(ctx, "FetchProfilePage", req.UserID, req.ConnectionID, cursor, req.SinceTimestamp)
+		fetchFuture := workflow.ExecuteActivity(ctx, "FetchProfilePage", req.VaultPath, cursor, req.SinceTimestamp)
 
 		if err := drainUpsert(); err != nil {
 			_ = workflow.ExecuteActivity(ctx, "MarkRunFailed", req.RunID, err.Error()).Get(ctx, nil)
@@ -128,7 +130,7 @@ func KlaviyoSyncWorkflow(ctx workflow.Context, req SyncRequest) (SyncResult, err
 		result.TotalProfiles += int64(len(page.Profiles))
 
 		if len(page.Profiles) > 0 {
-			pendingUpsert = workflow.ExecuteActivity(ctx, "UpsertProfilesBatch", req.UserID, req.ConnectionID, page.Profiles)
+			pendingUpsert = workflow.ExecuteActivity(ctx, "UpsertProfilesBatch", req.VaultPath, page.Profiles)
 		}
 
 		if page.NextCursor == "" {
